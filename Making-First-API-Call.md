@@ -3,12 +3,7 @@ This tutorial goes through the steps to create a simple iOS application for Kint
 
 This iOS application will have two screens - one for setting credentials, and another for displaying data from a Kintone App.
 
-+ Login Page
-![Login Page](images/login_page.png)
-
-
-+ Display Page
-![Display Page](images/display_page.png)
+![Layout](images/layout.png)
 
 ## Setup The Environment
 Create a new `Single View Application` from `File` -> `New` -> `Project` -> `Single View App`.
@@ -272,4 +267,4 @@ The iOS App should retrieve all data stored in the specified field of the specif
 
 ![Built app](images/buildapp.png)
 
-<img src="images/credentials.png" alt="Credential screen" style="width:400px"><img src="images/testrun2.png" alt="detail screen" style="width:400px">
+![Finish app](images/finish_app.png)
