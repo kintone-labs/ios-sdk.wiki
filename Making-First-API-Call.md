@@ -272,4 +272,4 @@ The iOS App should retrieve all data stored in the specified field of the specif
 
 ![Built app](images/buildapp.png)
 
-<img src="images/credentials.png" alt="Credential screen" style="width:675px"><img src="images/testrun2.png" alt="detail screen" style="width:675px">
+<img src="images/credentials.png" alt="Credential screen" style="width:400px"><img src="images/testrun2.png" alt="detail screen" style="width:400px">
