@@ -25,6 +25,7 @@ NSString *certFile = [baseDir stringByAppendingPathComponent:@"yourCert.pfx"];
 
 ## Domain, kintone application(KintoneSite, KintoneApplication)
 By passing `CBCredential` with contains authentication information to `KintoneSite`, you can control the authentication on domains.
+
 APIS can be called for each kintone application by using instances of `KintoneApplication` which can be retrieved from `KintoneSite`.
 
 ```objective-c
@@ -122,7 +123,9 @@ if (ret1 && ret2) {
 
 ### Update records
 
-Updating records is almost similar to adding records. The record number which will be updated is required as an additional argument.
+Updating records is almost similar to adding records. 
+
+The record number which will be updated is required as an additional argument.
 
 ```objective-c
 [kintoneApplication.kintoneAPI update:1
@@ -135,6 +138,7 @@ Updating records is almost similar to adding records. The record number which wi
 ## Retrieving records in bulk request
 
 You can use `KintoneQuery` to verify query statement.
+
 The received json data can be retrieved as `NSArray` of `KintoneRecord` by `KintoneRecord` + `kintoneRecordsFromJSON`
 
 ```objective-c
@@ -173,6 +177,7 @@ CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTT
 ## Add records in bulk request
 
 Adding records in bulk request is almost similar to adding records.
+
 Specify the `KintoneRecord` instances which you want to add to an `NSArray` object.
 
 ```objective-c
