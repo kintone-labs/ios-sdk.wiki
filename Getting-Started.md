@@ -28,11 +28,13 @@ Download the following files from this link:
 Extract `kintone.<version>.zip` which was downloaded in step 3.
 
 Select the `test` project, select the `Build Phases` tab, and open the `Link Binary With Libraries` option.
+
 Click the + button, select `Add Other...` and search for the extracted `kintone.framework` folder. Click `Open` to add the framework.
 
 ![Add linkder flag](images/gettingstarted_step4.png)
 
 Next, click the `Build Settings` tab, open the `Search Path` option, then the `Framework Search Paths` option.
+
 Add the full path of the folder which is the direct parent of the `kintone.framework` folder.
 
 ![Add linkder flag](images/gettingstarted_step4b.png)
@@ -42,6 +44,7 @@ Add the full path of the folder which is the direct parent of the `kintone.frame
 Extract `kintoneResources.bundle.zip` which was downloaded in step 3.
 
 Select the `test` project, select the` Build Phases` tab, and open the `Copy Bundle Resources` option.
+
 Click the + button, select `Add Other...` and search for the extracted `kintoneResources.bundle` folder. Click `Open` to add the resource file.
 
 ![Add linkder flag](images/gettingstarted_step5.png)
@@ -51,6 +54,7 @@ Click the + button, select `Add Other...` and search for the extracted `kintoneR
 The Kintone SDK uses some iOS frameworks, which must be added to the project.
 
 Select the `test` project, select the `Build Phases` tab, and open the `Link Binary With Libraries` option.
+
 Click the + button and add the following libraries:
 
 + MobileCoreServices.framework
@@ -64,6 +68,7 @@ Click the + button and add the following libraries:
 `kintone.framework` extends default iOS classes, which must be added as a linker flag.
 
 Select the `test` project, select the `Build Settings` tab, and open the `Other Linker Flags` option.
+
 Add flags with the following value `-ObjC -all_load`.
 
 ![Add linkder flag](images/gettingstarted_step7.png)
