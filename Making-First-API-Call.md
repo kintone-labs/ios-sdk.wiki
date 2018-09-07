@@ -143,14 +143,16 @@ Add the below codes to query data from the Kintone domain.
 
 ### Step 4: Create the data display page
 #### Create the UI
-+ Select the `test` project, then `Main.storyboard`. Drag the `Table View Controller` element to the storyboard next to the `View Controller`.
-+ Select `Table View Controller`, click to the `Table Cell` element, select the `Attribute` tab and fill in the `Identifier` field with the value `cell`.
+Select the `test` project, then `Main.storyboard`. Drag the `Table View Controller` element to the storyboard next to the `View Controller`.
+
+Select `Table View Controller`, click to the `Table Cell` element, select the `Attribute` tab and fill in the `Identifier` field with the value `cell`.
 
 ![create the ui](images/step4_createtheUI.gif)
 
 #### Create a segue transition from the View Controller to the Table View Controller
-+ Select the `View Controller`. Click the top yellow circle icon, hold the `Control` key and drag the mouse to the `Table View Controller`.
-+ A popup will show a list of options - choose the value `Present modally`.
+Select the `View Controller`. Click the top yellow circle icon, hold the `Control` key and drag the mouse to the `Table View Controller`.
+
+A popup will show a list of options - choose the value `Present modally`.
 Name the new segue `showData`
 
 ![create the transition](images/step4_createaseguetransition_sm.gif)
