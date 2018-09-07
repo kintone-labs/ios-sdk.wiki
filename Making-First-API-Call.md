@@ -158,9 +158,11 @@ Name the new segue `showData`
 ![create the transition](images/step4_createaseguetransition_sm.gif)
 
 #### Create the Table View Controller class
-+ Select `File` -> `New` -> `File...` -> `Cocoa Touch Class` to create a new class to handle the `Table View Controller` page.
-+ Choose `UITableViewController` for the `Subclass of` option.
-+ In the `Main.storyboard`, select the `Table View Controller` element, click the `Identity` tab and choose `TableViewController` (the name of the newly created class).
+Select `File` -> `New` -> `File...` -> `Cocoa Touch Class` to create a new class to handle the `Table View Controller` page.
+
+Choose `UITableViewController` for the `Subclass of` option.
+
+In the `Main.storyboard`, select the `Table View Controller` element, click the `Identity` tab and choose `TableViewController` (the name of the newly created class).
 
 ![create table controller class](images/step4_cr_tbl_vie_ctrl_clss_sml.gif)
 
