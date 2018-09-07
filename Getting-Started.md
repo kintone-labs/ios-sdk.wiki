@@ -1,48 +1,73 @@
-Xcode 4.6 を想定しています。
+This Wiki is based on Xcode version 9.2
 
-1. Xcode で File > New > Project を選択し、適当な iOS Application を選択します。
+## 1) Create a new project
+In Xcode, select `File` > `New` > `Project`. Then choose an appropriate iOS application.
 
-    仮に、プロジェクト名を *test* とします。  
-    この際、Use Automatic Reference Counting を選択してください。
+![Add linkder flag](images/gettingstarted_step1.png)
 
-2. Project の TARGETS で test を選択し、Summary の Deployment Target を 6.0 以上に設定します。
+In this Wiki, we will name the project "test".
 
-3. kintone SDK framework、resource、ドキュメントファイルをダウンロードします。
+![Add linkder flag](images/gettingstarted_step1b.png)
 
-    framework と resource ファイルは以下より入手します。  
-    https://github.com/kintone/ios-sdk/tree/master/kintoneSDK/Framework
+## 2) Set the deployment version
+Select the `test` project, select the `General` tab, and set the `Deployment Target` to 11.2 or later.
 
-    kintone.\<version\>.zip: フレームワーク本体  
-    kintoneResources.bundle.zip: 文言リソースファイル
+![Add linkder flag](images/gettingstarted_step2.png)
 
-    API ドキュメントは以下となります。  
-    https://github.com/kintone/ios-sdk/blob/master/docs/docs.zip
 
-4. framework を組み込みます。
+## 3) Download necessary files
+Download the following files from this link:
 
-    3 でダウンロードした kintone.<version>.zip を展開します。  
-    Project の TARGETS test にて、Build Phases タブを選択し、Link Binary With Libraries を展開します。  
-    \+ より Add Other... を選択し、展開した kintone.framework フォルダを選択します。Link Binary With Libraries に kintone.framework が追加されたことを確認します。
++ Framework: `kintone.<version>.zip`
++ Wording source file: `kintoneResources.bundle.zip`
 
-5. resources.bundle を組み込みます。
+![Add linkder flag](images/gettingstarted_step3.png)
 
-    3 でダウンロードした kintoneResources.bundle.zip を展開します。  
-    Build Phases の Copy Bundle Resources に kintoneResources.bundle を追加します。
 
-6. 必要な framework を追加します。
+## 4) Add a framework to the project
+Extract `kintone.<version>.zip` which was downloaded in step 3.
 
-    kintone SDK では以下の framework を利用しているため、4 の手順で framework を追加します。
+Select the `test` project, select the `Build Phases` tab, and open the `Link Binary With Libraries` option.
+Click the + button, select `Add Other...` and search for the extracted `kintone.framework` folder. Click `Open` to add the framework.
 
-    \* MobileCoreServices.framework  
-    \* Security.framework  
-    \* SystemConfiguration.framework
+![Add linkder flag](images/gettingstarted_step4.png)
 
-7. リンカーフラグを追加します。
+Next, click the `Build Settings` tab, open the `Search Path` option, then the `Framework Search Paths` option.
+Add the full path of the folder which is the direct parent of the `kintone.framework` folder.
 
-    kintone SDK では既存クラスの拡張を行っている部分があるため、リンカーフラグを追加する必要があります。
+![Add linkder flag](images/gettingstarted_step4b.png)
 
-    Project の TARGETS で test を選択し、Build Settings タブを選択します。`Other Linker Flags` に `-ObjC -all_load` を追加します。
 
-8. kintone SDK framework をインポートします。
+## 5) Add resource file to project
+Extract `kintoneResources.bundle.zip` which was downloaded in step 3.
 
-    必要に応じて `#import <kintone/kintone.h>` を記述し、利用します。
+Select the `test` project, select the` Build Phases` tab, and open the `Copy Bundle Resources` option.
+Click the + button, select `Add Other...` and search for the extracted `kintoneResources.bundle` folder. Click `Open` to add the resource file.
+
+![Add linkder flag](images/gettingstarted_step5.png)
+
+
+## 6) Add the necessary frameworks
+The Kintone SDK uses some iOS frameworks, which must be added to the project.
+
+Select the `test` project, select the `Build Phases` tab, and open the `Link Binary With Libraries` option.
+Click the + button and add the following libraries:
+
++ MobileCoreServices.framework
++ Security.framework.
++ SystemConfiguration.framework
+
+![Add linkder flag](images/gettingstarted_step6.png)
+
+
+## 7) Add a linker flag
+`kintone.framework` extends default iOS classes, which must be added as a linker flag.
+
+Select the `test` project, select the `Build Settings` tab, and open the `Other Linker Flags` option.
+Add flags with the following value `-ObjC -all_load`.
+
+![Add linkder flag](images/gettingstarted_step7.png)
+
+
+## 8) Import kintone SDK framework
+Write `#import <kintone/kintone.h>` if needed and use it.
