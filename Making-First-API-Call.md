@@ -120,4 +120,11 @@ Add the below codes to query data from the Kintone domain.
     [self getData:kintoneAPI withFieldCode:fieldCode];
 }
 ```
+
+
 ## Run The App
+Build and run the iOS App.
+
+After inserting the domain data, credentials, the target Kintone App ID and the target field code, click on the Get Data button.
+
+The iOS App should retrieve all data stored in the specified field of the specified Kintone App, and display it in a table.
