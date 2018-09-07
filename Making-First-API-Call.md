@@ -7,7 +7,7 @@ This iOS application will have two screens - one for setting credentials, and an
 ## Setup The Environment
 Create a new `Single View Application` from `File` -> `New` -> `Project` -> `Single View App`.
 
-Follow the [Getting Started](Getting-Started.md) tutorial and add the Kintone framework, bundle and dependencies.
+Follow the [Getting Started](https://github.com/kintone/ios-sdk/wiki/Getting-Started) tutorial and add the Kintone framework, bundle and dependencies.
 
 
 ## Create The iOS Application
