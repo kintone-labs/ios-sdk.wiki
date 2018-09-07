@@ -1,145 +1,154 @@
-### 認証情報 (`CBCredential`)
+## Credential information (`CBCredential`)
 
-認証情報は `CBCredential` にセットします。`CBCredential` を利用することにより、Keychain にパスワード等が保存され、kintone API も簡単に呼び出せるようになります。
+You set the authentication information to `CBCredential`. By using `CBCredential`, the information such as password is saved in `Keychain` and kintone API can be called easily as well.
 
 ```objective-c
-CBCredential *credential = [[CBCredential alloc] initWithDomain:@"yourdomain.cybozu.com" user:@"yourname"];
+CBCredential *credential = [[CBCredential alloc] initWithDomain:@"yourdomain.cybozu.com" username:@"yourname"];
+ 
 // set password
-CBError *__autoreleasing error = nil;
+CBError *error = nil;
 if (![credential setPassword:@"yourpassword" error:&error]) {
     UIAlertView *alert = [error alertView];
     [alert show];
 }
+ 
 // basic authentication
 [credential setBasicAuthUser:@"basicAuthUser" error:nil];
 [credential setBasicAuthPassword:@"basicAuthPassword" error:nil];
-// client certificate
-NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+ 
+// client certificate (optional)
+NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumenntDirectory, NSUserDomainMask, YES);
 NSString *baseDir = ([paths count] > 0) ? [paths objectAtIndex:0] : nil;
 NSString *certFile = [baseDir stringByAppendingPathComponent:@"yourCert.pfx"];
 [credential importClientCertificateWithPath:certFile password:@"certFilePassword" error:nil];
 ```
 
-### ドメイン、kintone アプリ (`KintoneSite`, `KintoneApplication`)
-
-認証情報をセットした `CBCredential` を `KintoneSite` に渡すことにより、ドメイン単位での認証をコントロールできるようになります。また、`KintoneSite` より取得できる `KintoneApplication` インスタンスを利用することで、kintone アプリ毎に API を呼び出せるようになります。
+## Domain, kintone application(KintoneSite, KintoneApplication)
+By passing `CBCredential` with contains authentication information to `KintoneSite`, you can control the authentication on domains.
+APIS can be called for each kintone application by using instances of `KintoneApplication` which can be retrieved from `KintoneSite`.
 
 ```objective-c
 KintoneSite *kintoneSite = [[KintoneSite alloc] initWithCredential:credential];
 KintoneApplication *kintoneApplication = [kintoneSite kintoneApplication:123];
 ```
 
-### kintone API 全般 (`KintoneAPI`)
+## Kintone API General (`KintoneAPI`)
 
-API は非同期のみサポートしています。block で成功レスポンス、失敗レスポンス後の処理を記述できます。
+The API only support asynchronous. You should write the success/failure block to process the result.
 
 ```objective-c
 CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
     [CBLog logVerbose:@"success"];
 };
-CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
+ 
+CBNetworkingFailureBlockJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
     [CBLog logVerbose:@"failure"];
-        
-    // show error dialog if failure
+ 
+    // show error dialog to the screen
     UIAlertView *alert = [error alertView];
     [alert show];
 };
-    
+ 
 [kintoneApplication.kintoneAPI record:1 success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### レコードの取得
-
-受信した json データは `KintoneRecord kintoneRecordFromJSON:` により `KintoneRecord` オブジェクトとして取得できます。各フィールド値は fields プロパティにセットされた `KintoneField` から取得できます。
+## Retreiving records
+The result json date can be parsed to `KintoneRecord` object. Value of each field can be retrieved as `KintoneField`.
 
 ```objective-c
 CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
-    KintoneRecord *record = [KintoneRecord kintoneRecordFromJSON:JSON];
-    // 取得した全フィールドを表示します
-    for (id key in record.fields.keyEnumerator) {
-        KintoneField *field = (KintoneField *)record.fields[key];
-        [CBLog logVerbose:@"key = %@, value = %@", key, field.value];
-    }
-    // レコード番号を表示します
-    [CBLog logVerbose:@"record number = %@", record.recordNumber.value];
+   KintoneRecord *record = [KintoneRecord kintoneRecordFromJSON:JSON];
+ 
+   // Show all retrieved field
+   for (id key in record.fields.keyEnumerator) {
+       KintoneField *field = (KintoneField*)record.fields[key];
+       [CBLog logVerbose:@"key=%@, value=%@", key, field.value];
+   }
+ 
+   // Show the record number
+   [CBLog logVerbose:@"record number = %@", record.recordNumber.value];
 };
-CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
-    //
-};
-    
+ 
+CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON)) {
+CBNetworkingFailureBlockJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
+    [CBLog logVerbose:@"failure"];
+ 
+    // show error dialog to the screen
+    UIAlertView *alert = [error alertView];
+    [alert show];
+}
+ 
 [kintoneApplication.kintoneAPI record:1 success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### レコードの登録
+## Add Records
 
 ```objective-c
-// この例では新規に KintoneField インスタンスを作成していますが、KintoneRecord 等から KintoneField が取得できるようなら
-// そちらが利用できます
-
+// In this example, a new KintoneField instance was created, but you can use a KintoneField object that was retrieved from KintoneRecord.
+ 
 // single line text field
-CBError *__autoreleasing error1 = nil;
+CBError *error1 = nil;
 NSDictionary *properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneSingleLineTextFieldType],
                              @"code" : @"Single_line_text"};
 KintoneField *field1 = [[KintoneField alloc] initWithProperties:properties];
-// field の properties が正しくセットされていれば、KintoneField へ setValue することにより値の不正チェックができます
+// If properties of field is set correctly, you can check the value illegally by settingValue in KintoneField
 BOOL ret1 = [field1 setValue:@"test" error:&error1];
-
+ 
 // radio button field
-CBError *__autoreleasing error2 = nil;
+CBError *error2 = nil;
 properties = @{@"type"    : [KintoneField fieldTypeNameForFieldType:KintoneRadioButtonFieldType],
                @"code"    : @"Single_choice",
                @"options" : @[@"sample1", @"sample2"]};
 KintoneField *field2 = [[KintoneField alloc] initWithProperties:properties];
 BOOL ret2 = [field2 setValue:@"sample2" error:&error2];
-    
+ 
 if (ret1 && ret2) {
     KintoneRecord *record = [KintoneRecord new];
     [record addField:field1];
     [record addField:field2];
-        
+ 
     CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
         //
     };
     CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
         //
     };
-
+ 
     [kintoneApplication.kintoneAPI insertWithRecord:record success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
-}
-else {
+} else {
     // validation error
 }
 ```
 
-### レコードの更新
+### Update records
 
-レコードの登録とほぼ同様です。追加の引数として更新対象のレコード番号が必要となります。
+Updating records is almost similar to adding records. The record number which will be updated is required as an additional argument.
 
 ```objective-c
-    [kintoneApplication.kintoneAPI update:1
+[kintoneApplication.kintoneAPI update:1
                                    record:record
                                   success:success
                                   failure:failure
                                     queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### レコードの一括取得
+## Retrieving records in bulk request
 
-`KintoneQuery` を利用することにより、query の検証も行えます。  
-
-受信した json データは `KintoneRecord +kintoneRecordsFromJSON:` により、`KintoneRecord` の `NSArray` として取得できます。
+You can use `KintoneQuery` to verify query statement.
+The received json data can be retrieved as `NSArray` of `KintoneRecord` by `KintoneRecord` + `kintoneRecordsFromJSON`
 
 ```objective-c
 // single line text field
 NSDictionary *properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneSingleLineTextFieldType],
                              @"code" : @"Single_line_text"};
 KintoneField *field1 = [[KintoneField alloc] initWithProperties:properties];
+ 
 // radio button field
 properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneRadioButtonFieldType],
                @"code" : @"Single_choice"};
 KintoneField *field2 = [[KintoneField alloc] initWithProperties:properties];
-
-// 以下の query を生成
+ 
+// Generate the following query
 // (Single_line_text = "test") and (Single_choice in ("sample2"))
 KintoneQuery *q = [KintoneQuery new];
 [q where:
@@ -150,33 +159,34 @@ KintoneQuery *q = [KintoneQuery new];
 ];
 [q limit:1];
 [q offset:1];
-
+ 
 CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
     NSArray *records = [KintoneRecord kintoneRecordsFromJSON:JSON];
 };
 CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
     //
 };
-    
+ 
 [kintoneApplication.kintoneAPI recordsWithFields:@[field1] query:q.kintoneQuery success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### レコードの一括登録
+## Add records in bulk request
 
-レコードの登録とほぼ同様です。  
-登録したい `KintoneRecord` を `NSArray` として指定します。
+Adding records in bulk request is almost similar to adding records.
+Specify the `KintoneRecord` instances which you want to add to an `NSArray` object.
 
 ```objective-c
 [kintoneApplication.kintoneAPI bulkInsertWithRecords:@[record1, record2] success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### レコードの一括更新
+## Update records in bulk request
 
-レコードの更新とほぼ同様です。  
-更新する `KintoneRecord` にレコード番号のフィールドをセットし、`NSArray` として指定します。
+Updating records in bulk request is almost similar to updating records.
+You must set the record number field in the `KintoneRecord` which will be updated.
+Then adding these object to a `NSArray` object.
 
 ```objective-c
-CBError *__autoreleasing error1 = nil;
+CBError *error1 = nil;
 NSDictionary *properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneSingleLineTextFieldType],
                              @"code" : @"Single_line_text"};
 KintoneField *field1 = [[KintoneField alloc] initWithProperties:properties];
@@ -187,88 +197,89 @@ KintoneField *field2 = [[KintoneField alloc] initWithProperties:properties];
 BOOL ret2 = [field2 setValue:@1 error:&error1];
 KintoneField *field3 = [[KintoneField alloc] initWithProperties:properties];
 BOOL ret3 = [field3 setValue:@2 error:&error1];
-    
+ 
 if (ret1 && ret2 && ret3) {
     KintoneRecord *record1 = [KintoneRecord new];
     [record1 addField:field1];
     [record1 addField:field2];
-        
+ 
     KintoneRecord *record2 = [KintoneRecord new];
     [record2 addField:field1];
     [record2 addField:field3];
-        
+ 
     CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
         //
     };
     CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
         //
     };
-        
+ 
     [kintoneApplication.kintoneAPI bulkUpdateWithRecords:@[record1, record2] success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 }
 ```
 
-### レコードの一括削除
+## Deleting records in bulk requset
 
-削除対象のレコード番号がセットされた `KintoneRecord` を `NSArray` として指定します。
+You must set the record number to KintoneRecord which will be deleted.
+Add `KintoneRecord` instances to a `NSArray` object.
 
 ```objective-c
+
 NSDictionary *properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneRecordNumberFieldType],
                              @"code" : @"Record_number"};
 KintoneField *field1 = [[KintoneField alloc] initWithProperties:properties];
 BOOL ret1 = [field1 setValue:@1 error:nil];
 KintoneField *field2 = [[KintoneField alloc] initWithProperties:properties];
 BOOL ret2 = [field2 setValue:@2 error:nil];
-    
+ 
 if (ret1 && ret2) {
     KintoneRecord *record1 = [KintoneRecord new];
     [record1 addField:field1];
-        
+ 
     KintoneRecord *record2 = [KintoneRecord new];
     [record2 addField:field2];
-        
+ 
     CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
         //
     };
     CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
         //
     };
-        
+ 
     [kintoneApplication.kintoneAPI bulkDeleteWithRecords:@[record1, record2] success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 }
 ```
 
-### ファイルダウンロード
-
-ファイルのダウンロードは、一旦レコードの取得等で入手した fileKey を指定することでダウンロードできます。  
-レコードの取得で作成した `KintoneRecord` よりファイルフィールドの value を取得すると `KintoneFile` としてファイル情報を操作できるようになります。  
-ダウンロードするファイルの保存先は、`NSOutputStream` を利用することで制御できます。
+## Download files
+You can download files by specifying the `fileKey` which was obtained when retrieving the record.
+By retrieving the value of the file field from the `KintoneRecord` which was created when retrieving records, you can operate on file information as `KintoneFile`.
+The saving destination of the downloaded file can be controlled by using `NSOutputStream`.
 
 ```objective-c
 CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
     KintoneRecord *record = [KintoneRecord kintoneRecordFromJSON:JSON];
-        
+ 
     // attachment files
     KintoneField *field = (KintoneField *)record.fields[@"Attachment"];
     NSArray *files = (NSArray *)field.value;
-        
-    if (files > 0) { // 添付ファイルあり
+ 
+    if (files > 0) { // Have attachment
         KintoneFile *file = (KintoneFile *)files[0];
-            
-        // "Documents" 配下にダウンロードファイルを保存します
+ 
+        // Save the downloaded file under "Documents”
         NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
         NSString *baseDir = ([paths count] > 0) ? [paths objectAtIndex:0] : nil;
         NSString *downloadFile = [baseDir stringByAppendingPathComponent:file.name];
         NSOutputStream *output = [NSOutputStream outputStreamToFileAtPath:downloadFile append:NO];
-
-        // ファイルダウンロードのレスポンスは json ではないため、block も別のものとなります
+ 
+        // The response of file downloading is not json, so that block will also be different
         CBNetworkingSuccessBlockForHTTPResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id responseObject) {
             //
         };
         CBNetworkingFailureBlockForHTTPResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error) {
             //
         };
-            
+ 
         [kintoneApplication.kintoneAPI fileDownload:file.fileKey
                                             success:success
                                             failure:failure
@@ -280,118 +291,126 @@ CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTT
 CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
     //
 };
-    
+ 
 [kintoneApplication.kintoneAPI record:3 success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### ファイルアップロード
+## File upload
 
-事前にファイルをアップロードし、取得した fileKey をセットした `KintoneFile` を `KintoneFileField` に追加します。このフィールドを含む `KintoneRecord` を登録することでファイルをアップロードできます。
+Parse data of file which you want to upload to a `NSData` object.
+Specify the parsed data, name and type of file to a `KintoneFile` object.
+Upload the `KintoneFile` object with kintone API.
+The kintone API will return the `fileKey` if file was uploaded successfully. Add this `fileKey` to above `KintoneFile` object.
+Add the `KintoneFile` object to a `KintoneFileField` object.
+Add the `KintoneFileField` object to a `KintoneRecord` object.
+Use above `KintoneRecord` object to insert/update record with contains this field.
 
 ```objective-c
-// "Documents/sample.png" をアップロードします
+
+// Upload "Documents/sample.png"
 NSArray *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
 NSString *baseDir = ([paths count] > 0) ? [paths objectAtIndex:0] : nil;
 NSString *filePath = [baseDir stringByAppendingPathComponent:@"sample.png"];
 NSData *data = UIImagePNGRepresentation([UIImage imageWithContentsOfFile:filePath]);
 KintoneFile *file = [[KintoneFile alloc] initWithData:data name:@"sample.png" contentType:@"image/png"];
-    
+ 
 CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
-    // fileKey を KintoneFile にセットします
+    // Set fileKey in KintoneFile
     [file setFileKeyWithJSONDictionary:JSON];
-        
+ 
     NSDictionary *properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneFileFieldType],
                                  @"code" : @"Attachment"};
     KintoneFileField *field = [[KintoneFileField alloc] initWithProperties:properties];
-    // file をフィールドに追加します
+    // Add file to field
     [field addFile:file];
-        
-    // KintoneFileField をセットした KintoneRecord を作成します
+ 
+    // Create KintoneRecord that set KintoneFileField
     KintoneRecord *record = [KintoneRecord new];
     [record addField:field];
-
-    // レコードを登録します。各 block は省略しています。
+ 
+    // Add records. Each block is omitted.
     [kintoneApplication.kintoneAPI insertWithRecord:record success:nil failure:nil queue:[CBOperationQueue sharedNonConcurrentQueue]];
 };
 CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTTPURLResponse *response, CBError *error, id JSON) {
     //
 };
-    
+ 
 [kintoneApplication.kintoneAPI fileUploadWithFile:file success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### フォーム情報の取得
+## Retrieving form information
 
-取得したフォーム情報は `KitoneField +fieldsFromJSON:` によりフィールドの code を key とし `KintoneField` を値とした `NSDictionary` として取得できます。
+The retrieved form information can be retrieved as an `NSDictionary` object.
+The field code, `KintoneField` are described as key and value respectively.
 
 ```objective-c
 CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTTPURLResponse *response, id JSON) {
     NSDictionary *fields = [KintoneField fieldsFromJSON:JSON];
     [CBLog logVerbose:@"fields = %@", fields];
 };
-
+ 
 [kintoneApplication.kintoneAPI form:success failure:nil queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-### サブテーブルの操作
+## Manipulate sub tables
 
-あるレコードにおいて、以下のような左側のサブテーブルを右側のように変更する場合について説明します。
+This part will explain the case of changing the left sub table to the right sub table in a record as below.
 
-| id | field1 | field2 | 操作後 →       | field1  | field2 |
-|---:|:------:|:------:|:-------------:|:-------:|:------:|
-| 1  | val11  | val12  | field1 のみ更新 | val11a | val12  |
-| 2  | val21  | val22  | そのまま        | val21  | val22  |
-| 3  | val31  | val33  | 削除           |        |        |
-|    |        |        | 新規追加        | val41  |        |
+| id | field1 | field2 | After menipulating → | field1 | field2 |
+|---:|:------:|:------:|:--------------------:|:------:|:------:|
+| 1  | val11  | val12  | Update only field1   | val11a | val12  |
+| 2  | val21  | val22  | No change            | val21  | val22  |
+| 3  | val31  | val33  | Delete               |        |        |
+|    |        |        | Add new              | val41  |        |
 
 ```objective-c
-CBError *__autoreleasing error = nil;
-
-// 通常は KintoneAPI -record:success:failure:queue: 等により取得した KintoneRecord をベースに操作することになりますが、
-// 説明のため KintoneRecord を明示的に生成し、値をセットしています。
-
-// id = 1 のレコードの field 1 だけ更新します
+CBError *error = nil;
+ 
+// Normally you operate based on KintoneRecord retrieved by KintoneAPI -record: success: failure: queue:, but
+// Explicitly Generate explicitly KintoneRecord for explanation and set the value.
+ 
+// Update only field 1 of the record id = 1
 NSDictionary *properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneSingleLineTextFieldType],
                              @"code" : @"field1"};
 KintoneField *recordField11 = [[KintoneField alloc] initWithProperties:properties];
 [recordField11 setValue:@"val11a" error:&error];
-    
-// レコード番号フィールドを生成します
+ 
+// Generate record number field
 properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneRecordNumberFieldType]};
 KintoneField *recordNumberField1 = [[KintoneField alloc] initWithProperties:properties];
 [recordNumberField1 setValue:@"1" error:&error];
-    
-// サブテーブルのレコード 1 を生成します
+ 
+// Generate record 1 in sub table
 KintoneRecord *record1 = [KintoneRecord new];
 [record1 addField:recordField11];
 [record1 addField:recordNumberField1];
-
-// レコード 2 はキープするため、レコード番号フィールドのみセットします
+ 
+// Set only record number field in order to keep record 2
 KintoneField *recordNumberField2 = [[KintoneField alloc] initWithProperties:properties];
 [recordNumberField2 setValue:@"2" error:&error];
 KintoneRecord *record2 = [KintoneRecord new];
 [record2 addField:recordNumberField2];
-
-// レコード 3 は削除するため、何もしません
-
-// レコード 4 は新規生成のため、レコード番号は指定しません
+ 
+// Do not anything because record 3 was deleted
+ 
+// Record 4 is created newly, so that you do not specify record number
 properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneSingleLineTextFieldType],
                @"code" : @"field1"};
 KintoneField *recordField41 = [[KintoneField alloc] initWithProperties:properties];
 [recordField41 setValue:@"val41" error:&error];
 KintoneRecord *record4 = [KintoneRecord new];
 [record4 addField:recordField41];
-    
-// サブテーブルのレコードを KintoneSubtableField にセットします
+ 
+// Set record in sub table to KintoneSubtableField
 properties = @{@"type" : [KintoneField fieldTypeNameForFieldType:KintoneSubtableFieldType],
                @"code" : @"Table"};
 KintoneField *subTableField = [[KintoneField alloc] initWithProperties:properties];
 [subTableField setValue:@[record1, record2, record4] error:&error];
-    
-// 元のレコードにサブテーブルをセットします
+ 
+// Set sub table in the original record
 KintoneRecord *record = [KintoneRecord new];
 [record addField:subTableField];
-
-// レコード更新 API を呼び出します。簡単のため、成功/失敗時の block は省略しています。
+ 
+// Call the API update record. It is simple, so that block when updating action succeeds/ failed is omitted.
 [kintoneAPI update:1 record:record success:nil failure:nil queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
