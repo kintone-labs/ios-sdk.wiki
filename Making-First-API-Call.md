@@ -32,12 +32,16 @@ Open the `Assistant Editor`. 2 small screens will be displayed, with the left on
 ![Open assistant editor](images/STEP1_openAssistantEditor.png)
 
 Open `ViewController.h`, and insert `#import <kitone/kintone.h>` into the editor.
+
 Select a Text field, hold the `control` key, and drag and drop the Text field into `ViewController.h` to make an outlet connection.
 
 ![Component and code](images/STEP1_components_and_code.gif)
 
 Continue this process for the other four Text fields.
-After that, select the Button field, hold the `control` key, and drag and drop the Text field into `ViewController.h`. Choose the Connection type as `Action`, and Type as `UIButton` to handle touch events.
+
+After that, select the Button field, hold the `control` key, and drag and drop the Text field into `ViewController.h`.
+
+Choose the Connection type as `Action`, and Type as `UIButton` to handle touch events.
 
 ![Component and code 2](images/STEP1_components_and_code2.gif)
 
@@ -100,7 +104,9 @@ Add the below method to use the Kintone API:
 ### Step 3: Query the data
 
 :information_source: The Kintone framework uses the KintoneAPI object for making REST API calls to the Kintone domain.
+
 :information_source: The requests are made asynchronously, and are pushed to a thread queue to be handled one by one.
+
 :information_source: Success/failure blocks provided by the Kintone framework are to be used to handle requests.
 
 
@@ -263,3 +269,7 @@ Build and run the iOS App.
 After inserting the domain data, credentials, the target Kintone App ID and the target field code, click on the Get Data button.
 
 The iOS App should retrieve all data stored in the specified field of the specified Kintone App, and display it in a table.
+
+![Built app](images/buildapp.png)
+
+<img src="images/credentials.png" alt="Credential screen" style="width:675px"><img src="images/testrun2.png" alt="detail screen" style="width:675px">
