@@ -16,7 +16,7 @@ Select the `test` project, select the `General` tab, and set the `Deployment Tar
 
 
 ## 3) Download necessary files
-Download the following files from this link:
+Download the following files from this [this link](https://github.com/kintone/ios-sdk/tree/master/kintoneSDK/Framework):
 
 + Framework: `kintone.<version>.zip`
 + Wording source file: `kintoneResources.bundle.zip`
