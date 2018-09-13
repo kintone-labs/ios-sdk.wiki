@@ -32,11 +32,11 @@ Select a Text field, hold the `control` key, and drag and drop the Text field in
 
 ![Component and code](images/STEP1_components_and_code.gif)
 
-Continue this process for the other four Text fields.
+Continue this process for the remainings Text fields.
 
-After that, select the Button field, hold the `control` key, and drag and drop the Text field into `ViewController.h`.
-
-Choose the Connection type as `Action`, and Type as `UIButton` to handle touch events.
+After that, select the Button field:
++ Hold the `control` key, and drag and drop the Text field into `ViewController.h`.
++ Choose the Connection type as `Action`, and Type as `UIButton` to handle touch events.
 
 ![Component and code 2](images/STEP1_components_and_code2.gif)
 
