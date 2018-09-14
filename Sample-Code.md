@@ -53,7 +53,7 @@ CBNetworkingFailureBlockJSONResponse failure = ^(NSURLRequest *request, NSHTTPUR
 [kintoneApplication.kintoneAPI record:1 success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-## Retreiving records
+## Retrieving records
 The result json date can be parsed to `KintoneRecord` object. Value of each field can be retrieved as `KintoneField`.
 
 ```objective-c
@@ -137,7 +137,7 @@ The record number which will be updated is required as an additional argument.
 
 ## Retrieving records in bulk request
 
-You can use `KintoneQuery` to verify query statement.
+You can use `KintoneQuery` to verify the query statement.
 
 The received json data can be retrieved as `NSArray` of `KintoneRecord` by `KintoneRecord` + `kintoneRecordsFromJSON`
 
@@ -343,9 +343,9 @@ CBNetworkingFailureBlockForJSONResponse failure = ^(NSURLRequest *request, NSHTT
 [kintoneApplication.kintoneAPI fileUploadWithFile:file success:success failure:failure queue:[CBOperationQueue sharedNonConcurrentQueue]];
 ```
 
-## Retrieving form information
+## Retrieving Form Field information
 
-The retrieved form information can be retrieved as an `NSDictionary` object.
+The retrieved Form Field information can be retrieved as an `NSDictionary` object.
 The field code, `KintoneField` are described as key and value respectively.
 
 ```objective-c
@@ -359,9 +359,9 @@ CBNetworkingSuccessBlockForJSONResponse success = ^(NSURLRequest *request, NSHTT
 
 ## Manipulate sub tables
 
-This part will explain the case of changing the left sub table to the right sub table in a record as below.
+This part will explain the case of changing the left subtable to the right subtable in a record as below.
 
-| id | field1 | field2 | After menipulating → | field1 | field2 |
+| id | field1 | field2 | After manipulating → | field1 | field2 |
 |---:|:------:|:------:|:--------------------:|:------:|:------:|
 | 1  | val11  | val12  | Update only field1   | val11a | val12  |
 | 2  | val21  | val22  | No change            | val21  | val22  |
