@@ -236,7 +236,14 @@ Transition to the ViewController when the query succeeds:
     };
 ...
 ```
+Write import file.
++ ViewController.m
+```
 
+#import "ViewController.h"
+#import "TableViewController.h"
+
+```
 #### Display the data list in TableViewController
 Modify `numberOfSectionsInTableView` and `numberOfRowsInSection` as below:
 + TableViewController.m
