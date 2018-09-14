@@ -16,7 +16,7 @@ Select the `test` project, select the `General` tab, and set the `Deployment Tar
 
 
 ## 3) Download necessary files
-Download the following files from this [this link](https://github.com/kintone/ios-sdk/tree/master/kintoneSDK/Framework):
+Download the following files from [this link](https://github.com/kintone/ios-sdk/tree/master/kintoneSDK/Framework)
 
 + Framework: `kintone.<version>.zip`
 + Wording source file: `kintoneResources.bundle.zip`
@@ -40,7 +40,7 @@ Add the full path of the folder which is the direct parent of the `kintone.frame
 ![Add linkder flag](images/gettingstarted_step4b.png)
 
 
-## 5) Add resource file to project
+## 5) Add a resource file to project
 Extract `kintoneResources.bundle.zip` which was downloaded in step 3.
 
 Select the `test` project, select the` Build Phases` tab, and open the `Copy Bundle Resources` option.
