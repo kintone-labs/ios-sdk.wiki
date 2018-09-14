@@ -100,7 +100,7 @@ Add the below method to use the Kintone API:
 
 :information_source: The Kintone framework uses the KintoneAPI object for making REST API calls to the Kintone domain.
 
-:information_source: The requests are made asynchronously, and are pushed to a thread queue to be handled one by one.
+:information_source: The requests are made asynchronously and are pushed to a thread queue to be handled one by one.
 
 :information_source: Success/failure blocks provided by the Kintone framework are to be used to handle requests.
 
