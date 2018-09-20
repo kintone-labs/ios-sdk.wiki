@@ -33,7 +33,7 @@ Click the + button, select `Add Other...` and search for the extracted `kintone.
 
 ![Add linkder flag](images/gettingstarted_step4.png)
 
-Next, click the `Build Settings` tab, open the `Search Path` option, then the `Framework Search Paths` option.
+Next, click the `Build Settings` tab, open the `Search Paths` option, then the `Framework Search Paths` option.
 
 Add the full path of the folder which is the direct parent of the `kintone.framework` folder.
 
